@@ -79,11 +79,11 @@ export function createGateKlineController({view,instruments,isHidden=()=>false,o
  function getHotSeries(key){if(!hotSeriesCache.has(key))return null;const value=hotSeriesCache.get(key);touchCache(hotSeriesCache,key,value);return value}
  function setHotSeries(key,rows){if(Array.isArray(rows))touchCache(hotSeriesCache,key,rows)}
  function getHotMeta(key){if(!hotMetaCache.has(key))return undefined;const value=hotMetaCache.get(key);touchCache(hotMetaCache,key,value);return value}
- const hotCacheChannel=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("vegas-v14-gate-cache-v1"):null;
+ const hotCacheChannel=typeof BroadcastChannel!=="undefined"?new BroadcastChannel("vegas-v22-gate-cache-v1"):null;
  if(hotCacheChannel)hotCacheChannel.onmessage=event=>{const key=event.data?.key;if(typeof key==="string"){hotSeriesCache.delete(key);hotMetaCache.delete(key);hotEmaCache.delete(key)}};
  function invalidateHotCaches(key){hotSeriesCache.delete(key);hotMetaCache.delete(key);try{hotCacheChannel?.postMessage({key})}catch(_){}}
  const emit=(status,extra={})=>{try{onState({status,...extra})}catch(error){console.warn("[V14 Gate state]",error)}};
- const db=()=>{if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const request=indexedDB.open("vegas-v14-gate-cache",2);request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains("candles")){const s=d.createObjectStore("candles",{keyPath:["key","t"]});s.createIndex("series","key",{unique:false});}if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta",{keyPath:"key"});if(!d.objectStoreNames.contains("ema"))d.createObjectStore("ema",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});return dbPromise;};
+ const db=()=>{if(dbPromise)return dbPromise;dbPromise=new Promise((resolve,reject)=>{const request=indexedDB.open("vegas-v22-gate-cache",2);request.onupgradeneeded=()=>{const d=request.result;if(!d.objectStoreNames.contains("candles")){const s=d.createObjectStore("candles",{keyPath:["key","t"]});s.createIndex("series","key",{unique:false});}if(!d.objectStoreNames.contains("meta"))d.createObjectStore("meta",{keyPath:"key"});if(!d.objectStoreNames.contains("ema"))d.createObjectStore("ema",{keyPath:"key"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});return dbPromise;};
  async function request(path,params={},signal,priority="history"){
   diagnostics.restRequests++;
   const url=new URL(API+path);for(const [key,value] of Object.entries(params))if(value!==undefined&&value!==null)url.searchParams.set(key,String(value));

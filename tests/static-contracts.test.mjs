@@ -44,14 +44,14 @@ test("Gate controller keeps cache-first K-line rendering and background EMA prep
  assert.match(source,/void prepareEmaDisplay\(/);
  assert.match(source,/void repairSeries\(instrument,tf\)/);
  assert.match(source,/function repairUniverse\(/);
- assert.match(source,/vegas-v14-gate-cache/);
+ assert.match(source,/vegas-v22-gate-cache/);
  assert.doesNotMatch(source,/bitget|Bitget/);
 });
 
 test("V14 Gate controller restores cross-tab request coordination and history proof checks",async()=>{
  const controller=await read("kline/gate-kline-controller.js"),scheduler=await read("kline/gate-request-scheduler.js"),locks=await read("kline/cross-tab-locks.js"),proof=await read("kline/history-boundary-proof.js");
  assert.match(controller,/requestGateJSON/);assert.match(controller,/withKlineSeriesLock\(key/);assert.match(controller,/probeHistoryBoundary/);assert.match(controller,/isValidHistoryBoundaryProof/);
- assert.match(scheduler,/DEFAULT_CONCURRENCY = 3/);assert.match(scheduler,/withCrossTabRequestCache/);assert.match(locks,/vegas-v14-coordination-locks/);
+ assert.match(scheduler,/DEFAULT_CONCURRENCY = 3/);assert.match(scheduler,/withCrossTabRequestCache/);assert.match(locks,/vegas-v22-coordination-locks/);
  assert.match(proof,/"15m":900/);assert.match(proof,/"30m":1800/);
 });
 test("V14 reconnect and page resume only resync the selected latest series",async()=>{
@@ -63,7 +63,7 @@ test("V14 reconnect and page resume only resync the selected latest series",asyn
 test("V14 uses persistent backfill tasks and a lifecycle maintenance coordinator",async()=>{
  const runtime=await read("modules/v14-runtime.js"),backfill=await read("kline/v14-backfill-system.js"),maintenance=await read("kline/v14-maintenance-coordinator.js");
  assert.match(runtime,/createV14BackfillSystem/);assert.match(runtime,/createV14MaintenanceCoordinator/);assert.match(runtime,/maintenance\.start\(\)/);assert.match(runtime,/maintenance\?\.suspend\(\)/);assert.match(runtime,/maintenance\?\.destroy\(\)/);
- assert.match(backfill,/vegas-v14-backfill-tasks/);assert.match(backfill,/status:"completed"/);assert.match(backfill,/nextRetryAt/);assert.match(backfill,/recoverInterruptedLifecycle/);assert.match(backfill,/LIFECYCLE_KEY/);assert.match(backfill,/controller\.repairSeries\(instrument,task\.timeframe,\{managed:true\}\)/);
+ assert.match(backfill,/vegas-v22-backfill-tasks/);assert.match(backfill,/status:"completed"/);assert.match(backfill,/nextRetryAt/);assert.match(backfill,/recoverInterruptedLifecycle/);assert.match(backfill,/LIFECYCLE_KEY/);assert.match(backfill,/controller\.repairSeries\(instrument,task\.timeframe,\{managed:true\}\)/);
  assert.match(maintenance,/backfill\.resume\(\)/);assert.match(maintenance,/backfill\.suspend\(\)/);
 });
 
@@ -85,4 +85,10 @@ test("V14 WebSocket resync is latest-only and delegates detected gaps to persist
  assert.doesNotMatch(match[1],/repairSeries\(/);
  assert.match(match[1],/latest-resync-repair-needed/);
  assert.match(runtime,/backfill\.requestRepair\(state\.symbol,state\.timeframe\)/);
+});
+
+test("V22 storage and cross-tab coordination namespaces are isolated from V14",async()=>{
+ const controller=await read("kline/gate-kline-controller.js"),backfill=await read("kline/v14-backfill-system.js"),locks=await read("kline/cross-tab-locks.js"),scheduler=await read("kline/gate-request-scheduler.js"),requestCache=await read("kline/cross-tab-request-cache.js"),runtime=await read("modules/v14-runtime.js"),drawings=await read("modules/drawing-tools/v14-drawing-tools.js"),viewport=await read("kline/v14-viewport-state.js"),view=await read("kline/v14-kline-view.js"),worker=await read("service-worker.js");
+ for(const [source,token] of [[controller,"vegas-v22-gate-cache"],[backfill,"vegas-v22-backfill-tasks"],[locks,"vegas-v22-coordination-locks"],[scheduler,"vegas-v22-gate-rest-slot-"],[requestCache,"vegas-v22-gate-inflight"],[runtime,"vegas-v22-selected-timeframe"],[drawings,"vegas-v22-drawings:"],[viewport,"vegas-v22-kline-viewport-v1"],[view,"vegas-v22-legacy-viewport:"],[worker,"vegas-v22-static-"]])assert.ok(source.includes(token),token);
+ assert.doesNotMatch([controller,backfill,locks,scheduler,requestCache,runtime,drawings,viewport,view,worker].join("\\n"),/vegas-v14-(gate-cache|backfill|coordination|gate-inflight|gate-rest-slot|selected-timeframe|drawings|kline-viewport)|vegas-v6-viewport:/);
 });

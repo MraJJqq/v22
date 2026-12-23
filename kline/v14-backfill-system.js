@@ -1,5 +1,5 @@
 import { GATE_TIMEFRAMES } from "./gate-kline-controller.js";
-const DB_NAME="vegas-v14-backfill-tasks",DB_VERSION=1,STORE="tasks",LIFECYCLE_KEY="vegas-v14-backfill-lifecycle";
+const DB_NAME="vegas-v22-backfill-tasks",DB_VERSION=1,STORE="tasks",LIFECYCLE_KEY="vegas-v22-backfill-lifecycle";
 const keyOf=(contract,timeframe)=>"gate-usdt:"+contract+":"+timeframe;
 const waitMs=attempt=>Math.min(300000,15000*2**Math.min(5,Math.max(0,attempt-1)));
 export function createV14BackfillSystem({controller,instruments=[],isHidden=()=>false,onState=()=>{}}={}){

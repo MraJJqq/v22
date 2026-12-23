@@ -2,7 +2,7 @@
 
 ## Template contract
 
-V22 is an independent clone of V14. Its separate GitHub Pages origin isolates IndexedDB, localStorage, Cache Storage and service-worker scope from the V14 tablet site. It retains the V14 Gate-based application. It retains proven presentation and interaction implementations while using Gate REST/WebSocket market data and native timeframes (15m, 30m, 1H, 4H, 8H).
+V22 is an independent clone of V14. Its GitHub Pages project path is separate from the V14 tablet site. Both project paths share the same browser origin, so V22 explicitly uses distinct IndexedDB, localStorage, BroadcastChannel and Cache Storage names. It retains the V14 Gate-based application, presentation and interaction implementations, and native timeframes (15m, 30m, 1H, 4H, 8H).
 
 The following established implementations remain active: K-line view and viewport, EMA engine and overlay, drawing tools, logo module, rolling cards, timeframe wheel, lifecycle handling, symbol rotation, transition timing, pause behavior, cache-first rendering and background EMA preparation.
 
@@ -11,13 +11,13 @@ The following established implementations remain active: K-line view and viewpor
 - REST base: `https://api.gateio.ws/api/v4/futures/usdt`
 - WebSocket: `wss://fx-ws.gateio.ws/v4/ws/usdt`
 - Native intervals: `15m`, `30m`, `1h`, `4h`, `8h`.
-- Contract mapping: the V14 catalog symbols map to Gate `*_USDT` contract identifiers.
+- Contract mapping: the V22 copied catalog symbols map to Gate `*_USDT` contract identifiers.
 - Futures candle history uses Gate's object response fields `t/o/h/l/c/v/sum`; WebSocket candles use the same OHLCV fields.
 - Historical requests use `from/to` Unix seconds without `limit`; request windows are bounded below Gate's 2,000-candle maximum.
 
 ## K-line and EMA lifecycle
 
-1. Read the selected Gate series from the V14-specific IndexedDB cache.
+1. Read the selected Gate series from the V22-specific IndexedDB cache.
 2. Render available K-line cache immediately; do not block chart display on history or EMA validation.
 3. Reconcile latest REST candles and backfill historical ranges in the background.
 4. Subscribe to every configured instrument and all five native Gate intervals.
@@ -28,4 +28,4 @@ The following established implementations remain active: K-line view and viewpor
 
 ## Storage isolation
 
-V14 uses its own Gate cache database and V14 local-storage namespaces. Legacy viewport state is read only through explicit migration paths: the global V6 viewport record is normalized and migrated once, and per-series V6 viewport keys are removed only after the V14 record is successfully persisted. Market data, drawing data and coordination remain in their V14-specific storage namespaces. The full-screen layout uses V14-prefixed CSS custom properties.
+V22 uses distinct names for its Gate cache database (`vegas-v22-gate-cache`), backfill task database (`vegas-v22-backfill-tasks`), coordination database (`vegas-v22-coordination-locks`), BroadcastChannels, request/series/REST-slot locks, timeframe and random-start localStorage keys, drawing keys, and viewport key. It deliberately does not read or delete the V14/V6 legacy viewport keys. The Service Worker uses the `vegas-v22-static-` cache prefix and is scoped to the V22 project path. V14 storage and runtime coordination are therefore not shared.

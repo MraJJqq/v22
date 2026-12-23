@@ -1,6 +1,6 @@
 # VEGAS V22 · Gate
 
-V22 is an independent clone of the stable V14 release running on its own GitHub Pages origin. Its presentation and interaction modules retain proven implementations; the market adapter and native candle periods are Gate-specific.
+V22 is an independent clone of the stable V14 release running at its own GitHub Pages project path. Because GitHub Pages project sites share the same origin, V22 uses distinct IndexedDB, localStorage, BroadcastChannel and Cache Storage names.. Its presentation and interaction modules retain proven implementations; the market adapter and native candle periods are Gate-specific.
 
 - Instruments: BTC, HYPE, XAU, CL, SKHYNIX, MU, OPENAI, MSFT, GOOGL, SPCX, NVDA.
 - Native periods: 15m, 30m, 1H, 4H, 8H.
