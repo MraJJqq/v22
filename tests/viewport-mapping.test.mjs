@@ -8,27 +8,27 @@ const state = (anchorTime, anchorOffset = 0) => ({
   version: 2, barW: 9, anchorTime, anchorOffset, anchorAtLatest: false
 });
 
-test("V14 maps an anchor to the candle interval that contains it", () => {
+test("V22 maps an anchor to the candle interval that contains it", () => {
   const hourly = [{ t: base }, { t: base + 3600 }];
   assert.equal(resolveViewportRight(hourly, state(base + 45 * 60), 320, base + 7200), 0);
 });
 
-test("V14 maps exact interval boundaries to the new candle", () => {
+test("V22 maps exact interval boundaries to the new candle", () => {
   const hourly = [{ t: base }, { t: base + 3600 }];
   assert.equal(resolveViewportRight(hourly, state(base + 3600), 320, base + 7200), 1);
 });
 
-test("V14 preserves offset inside the latest unfinished candle interval", () => {
+test("V22 preserves offset inside the latest unfinished candle interval", () => {
   const latest = [{ t: base + 3600 }];
   assert.equal(resolveViewportRight(latest, state(base + 3600 + 45 * 60, 0.25), 320, base + 7200), 0.25);
 });
 
-test("V14 clears offset only after the actual final interval boundary", () => {
+test("V22 clears offset only after the actual final interval boundary", () => {
   const latest = [{ t: base + 3600 }];
   assert.equal(resolveViewportRight(latest, state(base + 7200, 0.25), 320, base + 7200), 0);
 });
 
-test("V14 handles UTC+8 daily candle boundaries", () => {
+test("V22 handles UTC+8 daily candle boundaries", () => {
   const utc8DayStart = 1798732800 - 8 * 3600;
   const daily = [{ t: utc8DayStart }];
   const dailyEnd = utc8DayStart + 86400;
@@ -36,7 +36,7 @@ test("V14 handles UTC+8 daily candle boundaries", () => {
   assert.equal(resolveViewportRight(daily, state(dailyEnd, 0.5), 320, dailyEnd), 0);
 });
 
-test("V14 preserves the original anchor through a round-trip timeframe switch", () => {
+test("V22 preserves the original anchor through a round-trip timeframe switch", () => {
   const anchorTime = base + 45 * 60, original = state(anchorTime, 0.25);
   const hourly = [{ t: base }, { t: base + 3600 }];
   const fifteenMinute = Array.from({ length: 5 }, (_, i) => ({ t: base + i * 900 }));
@@ -46,7 +46,7 @@ test("V14 preserves the original anchor through a round-trip timeframe switch", 
   assert.equal(original.anchorOffset, 0.25);
 });
 
-test("V14 does not replace the preserved anchor while new candles are installed", async () => {
+test("V22 does not replace the preserved anchor while new candles are installed", async () => {
   const source = await readFile(new URL("../kline/v14-kline-view.js", import.meta.url), "utf8");
   const start = source.indexOf("function setCandles(");
   const end = source.indexOf("function setVegasEmaCandles", start);
@@ -57,7 +57,7 @@ test("V14 does not replace the preserved anchor while new candles are installed"
   assert.equal(setter.includes("lastCandleEnd=null"), true);
 });
 
-test("V14 removes the obsolete nearest-candle helper", async () => {
+test("V22 removes the obsolete nearest-candle helper", async () => {
   const source = await readFile(new URL("../kline/v14-viewport-state.js", import.meta.url), "utf8");
   assert.equal(source.includes("nearestCandleIndex"), false);
 });
