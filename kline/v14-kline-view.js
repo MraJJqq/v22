@@ -1,5 +1,5 @@
 import{createVegasEmaOverlay}from"./v14-vegas-ema.js?v=v22-kline-viewport-anchor-20261227-01";
-import{VIEWPORT_STORAGE_KEY,captureViewportState,normalizeViewportState,migrateLegacyViewportState,resolveViewportRight}from"./v14-viewport-state.js?v=v22-viewport-anchor-20261227-01";
+import{VIEWPORT_STORAGE_KEY,captureViewportState,normalizeViewportState,migrateLegacyViewportState,resolveViewportRight}from"./v14-viewport-state.js?v=v22-viewport-anchor-20261227-02";
 export function createV14KlineView({host,onInteractionChange=()=>{},onHistoryEdge=()=>{}}){
 if(!host)throw new TypeError("K-line host element is required");
 const abort=new AbortController(),{signal}=abort,canvas=document.createElement("canvas");
