@@ -96,3 +96,21 @@ test("V22 storage and cross-tab coordination namespaces are isolated from V14",a
  for(const [source,token] of [[controller,"vegas-v22-gate-cache"],[backfill,"vegas-v22-backfill-tasks"],[locks,"vegas-v22-coordination-locks"],[scheduler,"vegas-v22-gate-rest-slot-"],[requestCache,"vegas-v22-gate-inflight"],[runtime,"vegas-v22-selected-timeframe"],[drawings,"vegas-v22-drawings:"],[viewport,"vegas-v22-kline-viewport-v1"],[view,"vegas-v22-legacy-viewport:"],[worker,"vegas-v22-static-"]])assert.ok(source.includes(token),token);
  assert.doesNotMatch([controller,backfill,locks,scheduler,requestCache,runtime,drawings,viewport,view,worker].join("\\n"),/vegas-v14-(gate-cache|backfill|coordination|gate-inflight|gate-rest-slot|selected-timeframe|drawings|kline-viewport)|vegas-v6-viewport:/);
 });
+
+
+test("K-line integrity fixes require cross-tab coordination and recover each task safely",async()=>{
+ const controller=await read("kline/gate-kline-controller.js"),series=await read("kline/series-coordinator.js"),requests=await read("kline/cross-tab-request-cache.js");
+ const backfill=await read("kline/v14-backfill-system.js"),lifecycle=await read("modules/shared/page-lifecycle-v14.js");
+ assert.match(series,/failClosed:\s*true/);
+ assert.match(requests,/failClosed:\s*true/);
+ assert.doesNotMatch(requests,/CoordinationUnavailableError"\)\s*return work\(signal\)/);
+ assert.match(controller,/async function ingestRealtimeNow\(contract,tf,incoming,streamMeta=\{\}\)\{/);
+ assert.match(controller,/withKlineSeriesLock\(key,\(\)=>ingestRealtimeNowUnlocked/);
+ assert.doesNotMatch(controller,/rows=rows\.filter\(row=>!last\|\|row\.t>=last\)/);
+ assert.match(controller,/closedCorrection/);
+ assert.match(backfill,/async function claimTask\(id,now\)/);
+ assert.match(backfill,/leaseUntil/);
+ assert.match(backfill,/finishOwnedTask/);
+ assert.match(lifecycle,/addEventListener\("offline"/);
+ assert.match(lifecycle,/addEventListener\("online"/);
+});
